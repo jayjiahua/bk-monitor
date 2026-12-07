@@ -34,6 +34,7 @@ import clusterImg3 from '@/shared/assets/images/clean-image3.png';
 import clusterImgGrayed1 from '@/shared/assets/images/cluster-img/clean-image-grayed1.png';
 import clusterImgGrayed2 from '@/shared/assets/images/cluster-img/clean-image-grayed2.png';
 import useLocale from '@/shared/composables/use-locale';
+import LoadingIcon from '@/shared/ui/loading/status-icon';
 
 import '../cluster-start-fail/index.scss';
 import './index.scss';
@@ -210,16 +211,11 @@ export default defineComponent({
       }
       return (
         <div class='time-str'>
-          <i
-            class='rotate-icon'
-            v-loading={{
-              loading: true,
-              zIndex: 10,
-              theme: 'primary',
-              mode: 'spin',
-              size: 'small',
-            }}
-          ></i>
+          <LoadingIcon
+            class='disable-loading-icon'
+            variant='segments'
+            size={24}
+          />
           <span>{t('正在停用日志聚类')}</span>
         </div>
       );

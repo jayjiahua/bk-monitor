@@ -141,7 +141,12 @@ export default defineComponent({
           v-slots={{
             header: () => (
               <div class='cluster-settings-header'>
-                <button type='button' aria-label={t('关闭')} onClick={handleBeforeClose}>
+                <button
+                  type='button'
+                  class='cluster-settings-close'
+                  aria-label={t('关闭')}
+                  onClick={handleBeforeClose}
+                >
                   <log-icon common type='angle-right' />
                 </button>
                 <span class='cluster-settings-title'>{t('聚类设置')}</span>

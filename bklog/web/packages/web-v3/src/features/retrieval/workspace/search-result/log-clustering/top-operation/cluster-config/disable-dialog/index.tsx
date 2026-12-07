@@ -174,6 +174,7 @@ export default defineComponent({
         return (
           <TAlert
             class='disable-preview-failed'
+            data-v2-display='alert'
             theme='error'
             v-slots={{
               message: () => (
@@ -217,29 +218,15 @@ export default defineComponent({
         closeOnEscKeydown={!submitting.value}
         destroyOnClose
         dialogClassName='cluster-disable-dialog'
-        onClose={handleClose}
-        v-slots={{
-          footer: () => (
-            <div class='cluster-disable-dialog-footer'>
-              <TButton
-                theme='danger'
-                loading={submitting.value}
-                disabled={!preview.value}
-                onClick={handleConfirm}
-              >
-                {t('停用')}
-              </TButton>
-              <TButton
-                theme='default'
-                variant='outline'
-                disabled={submitting.value}
-                onClick={handleClose}
-              >
-                {t('取消')}
-              </TButton>
-            </div>
-          ),
+        confirmBtn={{
+          content: t('停用'),
+          theme: 'danger',
+          loading: submitting.value,
+          disabled: !preview.value,
         }}
+        cancelBtn={{ content: t('取消'), disabled: submitting.value }}
+        onConfirm={handleConfirm}
+        onClose={handleClose}
       >
         <div class='cluster-disable-dialog-content'>
           <div class='disable-index-set'>
@@ -255,6 +242,7 @@ export default defineComponent({
           </div>
           <TAlert
             class='disable-warning'
+            data-v2-display='alert'
             theme='warning'
             message={t(
               '停用后页面回到未接入状态。再次接入时按默认配置从头学习，停用前的聚类规则、Pattern 和备注不再展示。',
