@@ -73,11 +73,6 @@
         border: 1px solid var(--bklog-brand-primary);
         border-radius: 50%;
 
-        &.active {
-          color: var(--bk-text-reverse);
-          background: var(--bklog-brand-primary);
-        }
-
         &.pending {
           color: var(--bk-text-caption);
           border-color: var(--bk-border-form);

@@ -59,10 +59,6 @@
 
     .disable-preview-count {
       color: var(--bk-text-strong);
-
-      &.is-zero {
-        color: var(--bk-text-caption);
-      }
     }
 
     .disable-preview-skeleton {

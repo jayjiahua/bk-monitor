@@ -43,6 +43,12 @@ type CardStatus = 'success' | 'failed' | 'active' | 'pending';
 
 const LONG_RUNNING_MS = 30 * 60 * 1000;
 
+/** 后端步骤时间是不带时区后缀的 UTC 时间（YYYY-MM-DD HH:mm:ss） */
+const parseStepTime = (time?: string) => {
+  const value = time ? new Date(`${time.replace(' ', 'T')}Z`).getTime() : NaN;
+  return Number.isNaN(value) ? null : value;
+};
+
 export default defineComponent({
   name: 'ClusterDisableProgress',
   props: {
@@ -138,9 +144,7 @@ export default defineComponent({
     const startedAt = computed(() => {
       const records = props.operation.steps ?? [];
       const lastFailed = records.map(item => item.status).lastIndexOf('failed');
-      const time = records[lastFailed + 1]?.time;
-      const value = time ? new Date(time.replace(' ', 'T')).getTime() : NaN;
-      return Number.isNaN(value) ? null : value;
+      return parseStepTime(records[lastFailed + 1]?.time);
     });
     const isLongRunning = computed(
       () => !isFailed.value && startedAt.value !== null && now.value - startedAt.value > LONG_RUNNING_MS,
@@ -180,6 +184,15 @@ export default defineComponent({
           <log-icon
             common
             type='close-circle-shape'
+          />
+        );
+      }
+      if (status === 'active') {
+        return (
+          <LoadingIcon
+            class='disable-step-loading'
+            variant='segments'
+            size={20}
           />
         );
       }

@@ -43,6 +43,7 @@ import TopOperation from './top-operation/index';
 import QuickOpenCluster from './quick-open-cluster/index';
 import ClusterStartFail from './cluster-start-fail/index';
 import ClusterDisableProgress from './cluster-disable-progress/index';
+import { RouteQueryTab } from '../../index.type.tsx';
 import { type IResponseData } from '@/platform/services/type';
 import { type ClusteringConfigStatus } from '@/features/retrieval/services/retrieve';
 import EmptyCluster from './empty-cluster/index';
@@ -129,6 +130,9 @@ export default defineComponent({
     const isDisableRunning = computed(
       () => !!disableOperation.value && !['failed', 'canceled'].includes(disableOperation.value.status),
     );
+    // 结果区各 Tab 用 v-show 保持挂载，切走后组件不会卸载
+    const isTabVisible = computed(() => route.query.tab === RouteQueryTab.CLUSTERING);
+    const canPollDisable = () => isTabVisible.value && !document.hidden;
     const clusterSwitch = computed(() =>
       quix.value
         ? Boolean(quix.value.distance_threshold) && !disableOperation.value && quix.value.phase !== 'stopped'
@@ -354,7 +358,7 @@ export default defineComponent({
       }
       if (seq !== statusRequest) return;
       if (disableOperation.value) {
-        if (isDisableRunning.value && !document.hidden) statusTimer = setTimeout(clusterPolling, 5000);
+        if (isDisableRunning.value && canPollDisable()) statusTimer = setTimeout(clusterPolling, 5000);
         return;
       }
       // 按最后一次成功取得的接入进度继续；一次网络错误不能判定后台任务失败。
@@ -421,15 +425,16 @@ export default defineComponent({
       void clusterPolling();
     };
 
-    // 停用进度在页面隐藏时暂停轮询，恢复可见后立即刷新
-    const handleVisibilityChange = () => {
+    // 停用进度在页面隐藏或离开日志聚类 Tab 时暂停轮询，恢复后立即刷新
+    const syncDisablePolling = () => {
       if (!isDisableRunning.value || !isClusterActive.value) return;
-      if (document.hidden) {
+      if (!canPollDisable()) {
         stopPolling();
         return;
       }
       if (!statusTimer) void clusterPolling();
     };
+    watch(isTabVisible, syncDisablePolling);
 
     const handleOpenClusterConfig = () => {
       topOperationRef.value.openClusterConfig();
@@ -452,12 +457,12 @@ export default defineComponent({
     );
 
     onMounted(() => {
-      document.addEventListener('visibilitychange', handleVisibilityChange);
+      document.addEventListener('visibilitychange', syncDisablePolling);
       if (!statusRequest) void clusterPolling();
     });
 
     onBeforeUnmount(() => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('visibilitychange', syncDisablePolling);
       if (isClusterActive.value) {
         statusRequest += 1;
         isClusterActive.value = false;

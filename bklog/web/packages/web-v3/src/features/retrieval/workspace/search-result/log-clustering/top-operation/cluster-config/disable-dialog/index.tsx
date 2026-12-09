@@ -163,9 +163,6 @@ export default defineComponent({
       if (previewLoading.value || count === undefined) {
         return <span class='disable-preview-skeleton' />;
       }
-      if (!count) {
-        return <span class='disable-preview-count is-zero'>{t('无')}</span>;
-      }
       return <span class='disable-preview-count'>{format(count)}</span>;
     };
 
